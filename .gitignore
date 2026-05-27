@@ -1,0 +1,48 @@
+# Build artifacts
+bin/
+gen/
+out/
+build/
+.gradle/
+.kotlin/
+
+# IDE - Android Studio
+.idea/workspace.xml
+.idea/tasks.xml
+.idea/gradle.xml
+.idea/assetWizardSettings.xml
+.idea/dictionaries
+.idea/libraries
+.idea/caches
+.idea/navEditor.xml
+.idea/modules.xml
+*.iml
+*.ipr
+*.iws
+
+# Android specific
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+cmake_install.cmake
+CMakeCache.txt
+CMakeFiles/
+Makefile
+install_manifest.txt
+
+# Signing files
+*.jks
+*.keystore
+*.pk8
+*.pem
+
+# Log files
+*.log
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# Secrets (Stitch/Firebase 관련 설정 제외)
+google-services.json
