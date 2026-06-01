@@ -9,10 +9,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="com.bluesmarket" />
+                  <option name="mobileSdkAppId" value="1:266665895894:android:8105361f2735e9adbba677" />
+                  <option name="projectId" value="bluesmarkte" />
+                  <option name="projectNumber" value="266665895894" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />

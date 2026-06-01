@@ -1,0 +1,151 @@
+
+╔══════════════════════════════════════════════════════════════════════╗
+║         BLUES MARKET — 완전 셋업 & Firebase 배포 가이드              ║
+║                    순서대로 따라하면 앱 완성!                         ║
+╚══════════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 1 — Android Studio 신규 프로젝트 생성
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. File → New → New Project
+2. Empty Views Activity 선택
+3. 설정:
+   - Name: Blues Market
+   - Package: com.bluesmarket
+   - Language: Kotlin
+   - Min SDK: API 26
+4. Finish
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 2 — Firebase 프로젝트 생성
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. https://console.firebase.google.com 접속
+2. 프로젝트 추가 → "blues-market" 이름 입력
+3. Android 앱 추가:
+   - 패키지명: com.bluesmarket
+   - 앱 닉네임: Blues Market
+4. google-services.json 다운로드
+   → app/ 폴더에 복사 (매우 중요!)
+5. Firebase 콘솔에서 활성화:
+   ✅ Authentication → 로그인 제공업체:
+      - 이메일/비밀번호 ON
+      - Google ON
+      - 전화 ON
+   ✅ Firestore Database → 테스트 모드로 시작
+   ✅ Storage → 시작
+   ✅ Cloud Messaging → 기본 활성화됨
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 3 — 카카오 개발자 앱 등록
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. https://developers.kakao.com 접속 → 내 애플리케이션
+2. 애플리케이션 추가 → Blues Market
+3. 앱 키 → 네이티브 앱 키 복사
+4. 플랫폼 → Android → 패키지명: com.bluesmarket
+5. 키 해시 등록:
+   터미널에서:
+   keytool -exportcert -alias androiddebugkey -keystore ~/.android/debug.keystore | openssl sha1 -binary | openssl base64
+   → 출력된 해시값을 카카오 콘솔에 등록
+6. 카카오 로그인 ON → Redirect URI 설정
+7. 동의항목 → 닉네임, 이메일 필수 동의 설정
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 4 — 구글 로그인 설정
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Firebase 콘솔 → Authentication → Google → 웹 클라이언트 ID 복사
+2. strings.xml에 추가:
+   <string name="default_web_client_id">여기에_웹_클라이언트_ID</string>
+   (google-services.json 있으면 자동 생성됨)
+3. SHA-1 지문 등록:
+   터미널: ./gradlew signingReport
+   → SHA1 값을 Firebase 콘솔 → 프로젝트 설정 → 앱 → SHA 인증서 지문에 추가
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 5 — 코드 파일 복붙
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+아래 파일들을 순서대로 교체:
+
+[ ] app/build.gradle                → app_build.gradle 내용으로 교체
+[ ] AndroidManifest.xml             → AndroidManifest.xml 내용으로 교체
+[ ] SplashActivity.kt               → 신규 생성
+[ ] LoginActivity.kt                → 신규 생성
+[ ] MainActivity.kt                 → 기존 파일 교체
+[ ] service/MyFirebaseMessagingService.kt → 신규 생성
+[ ] assets/blues_market_home.html   → HTML 파일 넣기
+[ ] res/values/themes.xml           → 테마 적용
+[ ] res/layout/activity_main.xml    → WebView 레이아웃
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 6 — 앱 키 입력 (중요!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+아래 항목에 실제 키 값 입력:
+
+SplashActivity.kt:
+  KakaoSdk.init(this, "여기에_카카오_네이티브_앱키_입력")
+  ↑ 카카오 개발자 콘솔에서 복사
+
+AndroidManifest.xml:
+  android:value="여기에_카카오_앱키_입력"
+  ↑ 동일한 카카오 앱 키
+
+app/build.gradle:
+  kakaoScheme: "kakao여기에앱키입력"
+  ↑ "kakao" + 앱키 (예: kakaoabcdef1234567890)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 7 — 빌드 및 실기기 테스트
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. Android Studio 상단 Sync Now 클릭
+2. Build → Make Project (Ctrl+F9)
+3. 에러 없으면 Run (Shift+F10)
+4. 실기기 연결 시: USB 디버깅 ON
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 8 — Firebase App Distribution 배포
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+팀원/테스터에게 APK 배포 (앱스토어 없이 설치 가능):
+
+① Firebase CLI 설치 (최초 1회):
+   npm install -g firebase-tools
+   firebase login
+
+② app/build.gradle firebaseAppDistribution 블록 수정:
+   testers = "테스터이메일@gmail.com, 다른테스터@gmail.com"
+
+③ 터미널에서 실행:
+   cd 프로젝트폴더
+   ./gradlew assembleDebug appDistributionUploadDebug
+
+④ 테스터 이메일로 초대장 발송됨
+   → 테스터가 Firebase App Distribution 앱 설치 후 다운로드
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 9 — Google Play Store 정식 출시 (나중에)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. play.google.com/console → $25 등록비 (1회)
+2. Build → Generate Signed Bundle / APK
+3. 서명 키 생성 후 AAB 빌드
+4. Play Console에 업로드
+5. 내부 테스트 → 비공개 테스트 → 프로덕션 순서로 출시
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 자주 발생하는 에러 & 해결법
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+❌ "google-services.json not found"
+   → app/ 폴더 바로 아래에 파일 있는지 확인
+
+❌ "KakaoSdk not initialized"
+   → SplashActivity에서 KakaoSdk.init() 호출 확인
+
+❌ 카카오 로그인 후 redirect 안됨
+   → AndroidManifest kakaoScheme + 키해시 등록 확인
+
+❌ Google 로그인 12500 에러
+   → SHA-1 지문을 Firebase 콘솔에 등록했는지 확인
+
+❌ WebView 빈 화면
+   → assets 폴더에 blues_market_home.html 있는지 확인
+   → INTERNET 권한 AndroidManifest에 있는지 확인
+
+❌ 번역 작동 안됨
+   → WiFi 연결 후 ML Kit 모델 다운로드 대기 (첫 실행시)

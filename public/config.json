@@ -1,0 +1,22 @@
+{
+  "KR": {
+    "heroTitle": "푸꾸옥의 노을이\n당신의 일상이 되는 곳,\n블루스 마켓",
+    "localSpotlight": "Local Spotlight",
+    "services": ["마켓", "중고거래", "구인구직", "전문가", "렌탈", "커뮤니티"],
+    "popularListings": "Popular Listings",
+    "seeAll": "전체보기 →",
+    "popularItems": ["필름 카메라 세트", "프리랜서 디자이너 모집", "프리미엄 슈가애플 5kg", "미사용 요가 매트"],
+    "dateLabel": "Phu Quoc • 오늘",
+    "bottomNavItems": ["홈", "마켓", "중고거래", "구인", "커뮤니티"]
+  },
+  "EN": {
+    "heroTitle": "Where Phu Quoc Sunset\nBecomes Your Daily Life,\nBlues Market",
+    "localSpotlight": "Local Spotlight",
+    "services": ["Market", "Second-hand", "Jobs", "Experts", "Rental", "Community"],
+    "popularListings": "Popular Listings",
+    "seeAll": "See All →",
+    "popularItems": ["Film Camera Set", "Freelance Designer", "Premium Sugar Apple", "Unused Yoga Mat"],
+    "dateLabel": "Phu Quoc • Today",
+    "bottomNavItems": ["Home", "Market", "Used", "Jobs", "Community"]
+  }
+}

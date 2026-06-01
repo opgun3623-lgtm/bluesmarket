@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">bluesmarket</string>
+    <string name="kakao_app_key">487e8112130327c32d4e1c3716afaac2</string>
+    <string name="google_web_client_id">266665895894-vhd2fdobcpc0663gcs1e9r4951khokvk.apps.googleusercontent.com</string>
 </resources>

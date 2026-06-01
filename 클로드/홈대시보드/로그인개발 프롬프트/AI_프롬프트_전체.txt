@@ -1,0 +1,168 @@
+
+=======================================================================
+  BLUES MARKET — ANDROID STUDIO 완전 구현 AI 프롬프트
+  이 파일을 Cursor AI / Gemini Code Assist / Android Studio AI에 붙여넣으세요
+=======================================================================
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 1】 프로젝트 초기 세팅
+────────────────────────────────────────────────────────────────────────
+아래 조건으로 Android Studio Kotlin 프로젝트를 세팅해줘.
+
+앱 이름: Blues Market
+패키지: com.bluesmarket
+minSdk: 26
+targetSdk: 34
+언어: Kotlin
+의존성 추가 (build.gradle app):
+  - Firebase BoM 32.7.0
+  - firebase-auth
+  - firebase-firestore
+  - firebase-storage
+  - firebase-messaging
+  - Google Sign-In: com.google.android.gms:play-services-auth:21.0.0
+  - Kakao SDK: com.kakao.sdk:v2-user:2.20.0
+  - OkHttp3: 4.12.0
+  - Coroutines: 1.7.3
+  - Lifecycle ViewModel: 2.7.0
+
+settings.gradle에 Kakao SDK maven 저장소 추가:
+  maven { url 'https://devrepo.kakao.com/nexus/content/groups/public/' }
+
+AndroidManifest.xml에 추가:
+  - INTERNET 권한
+  - meta-data kakao_app_key (값: 나중에 입력)
+  - meta-data com.google.android.gms.ads.APPLICATION_ID
+  - KakaoAuthCodeHandlerActivity intent-filter 추가
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 2】 소셜 로그인 구현 (Kakao + Google + Zalo + 전화번호)
+────────────────────────────────────────────────────────────────────────
+LoginActivity.kt를 만들어줘. 아래 기능을 전부 구현해:
+
+1. 카카오톡 로그인
+   - KakaoSDK.init(context, "YOUR_KAKAO_APP_KEY")
+   - UserApiClient.instance.loginWithKakaoTalk 사용
+   - 카카오톡 미설치시 loginWithKakaoAccount 폴백
+   - 성공 시 Firebase Custom Token으로 연동 (서버 필요) 또는 로컬 세션 저장
+
+2. 구글 로그인
+   - GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+   - requestIdToken("YOUR_WEB_CLIENT_ID")
+   - ActivityResultLauncher 사용
+   - 성공 시 FirebaseAuth.getInstance().signInWithCredential(googleCredential)
+
+3. 전화번호 인증 (Firebase Phone Auth)
+   - PhoneAuthProvider.verifyPhoneNumber() 사용
+   - +84 (베트남), +82 (한국) 국가코드 선택 UI
+   - 60초 타이머 카운트다운
+   - PhoneAuthCredential로 Firebase 로그인
+
+4. Zalo 로그인
+   - ZaloSDK.getInstance().authenticateZalo(activity, loginVia, OAuthCompleteListener)
+   - build.gradle에 implementation 'com.vng.zalosdk:zalo-sdk-android-plus:23+'
+   - 성공 후 userId + accessToken을 로컬 SharedPreferences에 저장
+
+로그인 성공 후 → MainActivity(홈 대시보드 WebView)로 이동
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 3】 번역 기능 (Google ML Kit On-device)
+────────────────────────────────────────────────────────────────────────
+TranslationHelper.kt를 만들어줘.
+
+build.gradle에 추가:
+  implementation 'com.google.mlkit:translate:17.0.2'
+
+기능:
+  - 한국어 ↔ 베트남어 양방향 번역
+  - TranslatorOptions.Builder()
+      .setSourceLanguage(TranslateLanguage.KOREAN)
+      .setTargetLanguage(TranslateLanguage.VIETNAMESE)
+      .build()
+  - 모델 다운로드: translator.downloadModelIfNeeded()
+  - translate(text) → 결과 콜백
+  - WebView JS 브릿지에서 호출 가능하게:
+    @JavascriptInterface fun translateText(text: String, callback: String)
+    webView.evaluateJavascript("$callback('$result')", null)
+
+언어팩은 WiFi일 때만 자동 다운로드
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 4】 WebView 브릿지 완성 (홈 대시보드 연결)
+────────────────────────────────────────────────────────────────────────
+MainActivity.kt WebView 설정을 완성해줘.
+
+WebView 설정:
+  settings.javaScriptEnabled = true
+  settings.domStorageEnabled = true
+  settings.allowFileAccess = true
+  settings.mixedContentMode = MIXED_CONTENT_ALWAYS_ALLOW
+  setLayerType(LAYER_TYPE_HARDWARE, null)
+
+AndroidBridge 클래스 (JavascriptInterface):
+  - fun showToast(msg: String)
+  - fun goToLogin()  → LoginActivity 시작
+  - fun getUserName(): String  → 로그인 유저 이름 반환
+  - fun translateText(text: String)  → TranslationHelper 호출
+  - fun openCamera()  → 카메라 인텐트
+  - fun shareContent(title: String, text: String)  → 공유 인텐트
+  - fun getPushToken(): String  → FCM 토큰 반환
+  - fun vibrateDevice()  → 햅틱 피드백
+
+HTML 로드: webView.loadUrl("file:///android_asset/blues_market_home.html")
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 5】 Firebase 설정 + FCM 푸시알림
+────────────────────────────────────────────────────────────────────────
+Firebase 연동을 완성해줘.
+
+1. google-services.json을 app/ 폴더에 넣어야 한다고 주석으로 안내 추가
+
+2. FirebaseMessagingService 구현:
+   - MyFirebaseMessagingService.kt 생성
+   - onMessageReceived: 알림 타이틀/바디 파싱
+   - NotificationCompat.Builder로 알림 표시
+   - 알림 아이콘: @drawable/ic_notification
+   - 채널 ID: "blues_market_channel"
+   - AndroidManifest에 서비스 등록
+
+3. FCM 토큰 가져오기:
+   FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+       val token = task.result
+       // Firestore에 저장: users/{uid}/fcmToken
+   }
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 6】 Firebase App Distribution 배포
+────────────────────────────────────────────────────────────────────────
+Firebase App Distribution으로 테스트 배포 설정해줘.
+
+app/build.gradle에 추가:
+  plugins { id 'com.google.firebase.appdistribution' }
+
+  firebaseAppDistribution {
+      artifactType = "APK"
+      releaseNotes = "Blues Market 첫 번째 테스트 빌드"
+      testers = "your@email.com"
+  }
+
+배포 명령어를
+  ./gradlew assembleDebug appDistributionUploadDebug
+주석으로 설명 추가.
+
+project build.gradle:
+  classpath 'com.google.firebase:firebase-appdistribution-gradle:4.0.0'
+
+────────────────────────────────────────────────────────────────────────
+【PROMPT 7】 전체 통합 테스트 체크리스트 생성
+────────────────────────────────────────────────────────────────────────
+아래 항목을 테스트하는 InstrumentedTest를 만들어줘:
+  - 구글 로그인 성공
+  - 카카오 로그인 성공
+  - 전화번호 인증 OTP 입력
+  - WebView 로드 완료
+  - JS 브릿지 응답
+  - 번역 기능 동작
+  - FCM 토큰 수신
+
+=======================================================================

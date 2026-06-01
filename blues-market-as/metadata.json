@@ -1,0 +1,6 @@
+{
+  "name": "Blues Market",
+  "description": "푸꾸옥 프리미엄 지역 거래 및 커뮤니티 플랫폼",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

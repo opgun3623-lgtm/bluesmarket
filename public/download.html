@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blues Market | 푸꾸옥 로컬 마켓</title>
+    <style>
+        :root {
+            --ocean-navy: #0E141A;
+            --surface-container: #1A2026;
+            --solar-amber: #FFBA20;
+            --solar-gold: #FF8A00;
+            --on-surface-text: #DDE3EB;
+        }
+        body {
+            background-color: var(--ocean-navy);
+            color: var(--on-surface-text);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .container {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+        .logo-container {
+            margin-bottom: 30px;
+            position: relative;
+            display: inline-block;
+        }
+        .logo-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin: 10px 0;
+            background: linear-gradient(135deg, #FFF, var(--on-surface-text));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--on-surface-text);
+            opacity: 0.8;
+            margin-bottom: 40px;
+        }
+        .download-card {
+            background: var(--surface-container);
+            padding: 30px;
+            border-radius: 32px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        .download-card:hover {
+            transform: translateY(-5px);
+        }
+        .btn {
+            background: linear-gradient(135deg, var(--solar-gold), var(--solar-amber));
+            color: var(--ocean-navy);
+            padding: 20px 50px;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(255, 186, 32, 0.3);
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            box-shadow: 0 15px 40px rgba(255, 186, 32, 0.5);
+            transform: scale(1.05);
+        }
+        .version-info {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            opacity: 0.5;
+        }
+        .qr-section {
+            margin-top: 50px;
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .qr-code {
+            width: 150px;
+            height: 150px;
+            background: white;
+            padding: 10px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6xpta1tn0bASUFzjTWbF7N0lCxc_JCKE-Cw9hOTQXCWYHNRbooysj6WDuFHDdhm1_OsDCZQgM_UH5xWaZ7r191ElKnDcdHuZBGYE8qzj0AcY3rMnDJEz4hkyUqhJ6y6UybP5ZeJCjDKfsLptITT6CYcwOfolzxWyEt-A1g6Sm7ReLS9_rIL74ymLmf_n7YcAbpl4nRS-2MASDBbFTCSI7X41PPt736uApbawnod-QLhOrvjQzWWYc20Ip74M-RjfgJmI-lL32FB4" alt="Blues Market Logo" class="logo-img">
+        </div>
+        <h1>Blues Market</h1>
+        <p>푸꾸옥의 노을이 당신의 일상이 되는 곳.<br>지금 최신 버전의 앱을 다운로드하세요.</p>
+
+        <div class="download-card">
+            <a href="app-debug.zip" class="btn">최신 앱 다운로드 (.ZIP)</a>
+            <div class="version-info">최근 업데이트: <span id="update-time"></span></div>
+        </div>
+
+        <div class="qr-section">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://bluesmarkte.web.app" alt="QR Code" class="qr-code">
+            <p style="font-size: 1rem; margin-top: 10px;">스마트폰으로 스캔하여 바로 설치하세요</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('update-time').innerText = new Date().toLocaleString('ko-KR');
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&family=Sora:wght@400;600;700&family=Manrope:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #ffba20;
+  --color-gold: #ff8a00;
+  --color-navy: #0e141a;
+  
+  --font-sans: 'Manrope', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-display: 'Sora', sans-serif;
+  --font-mono: 'Space Grotesk', monospace;
+}
+
+body {
+  background-color: #0e141a;
+  color: #dde3eb;
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(47, 53, 60, 0.4) 0%, rgba(26, 32, 38, 0.6) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 186, 32, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  border-radius: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.expert-glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 186, 32, 0.2);
+  box-shadow: 0 0 30px rgba(255, 186, 32, 0.05);
+}
+
+.service-glass {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 186, 32, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2), inset 0 0 15px rgba(255, 186, 32, 0.05);
+  transition: all 0.3s ease;
+}
+
+.solar-glow {
+  box-shadow: 0 0 35px rgba(255, 186, 32, 0.2);
+}
+
+.premium-gradient {
+  background: linear-gradient(to top, 
+      rgba(14, 20, 26, 1) 0%, 
+      rgba(14, 20, 26, 0.8) 20%, 
+      rgba(14, 20, 26, 0.2) 60%, 
+      rgba(14, 20, 26, 0) 100%);
+}
+
+.active-nav-indicator::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: #ffba20;
+  box-shadow: 0 0 8px #ffba20;
+}
+
+@keyframes pulse-badge {
+  0% { box-shadow: 0 0 0 0 rgba(255, 186, 32, 0.7); }
+  70% { box-shadow: 0 0 0 10px rgba(255, 186, 32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 186, 32, 0); }
+}
+
+.pulse-badge {
+  animation: pulse-badge 2s infinite;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0e141a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2f353c;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ffba20;
+}
