@@ -11,40 +11,32 @@ plugins {
 }
 
 android {
-    namespace = "com.bluesmarket"
+    namespace  = "com.bluesmarket"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.bluesmarket"
-        minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        applicationId   = "com.bluesmarket"
+        minSdk          = 26
+        targetSdk       = 34
+        versionCode     = 1
+        versionName     = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
-        // 카카오 앱 키 스킴 설정 (kakao${YOUR_APP_KEY} 형식)
         manifestPlaceholders["kakaoScheme"] = "kakao487e8112130327c32d4e1c3716afaac2"
     }
 
     buildTypes {
         debug {
             isDebuggable = true
-            
-            // Firebase App Distribution 설정
-            // Note: 플러그인에 의해 추가된 확장 프로그램입니다.
             configure<com.google.firebase.appdistribution.gradle.AppDistributionExtension> {
                 artifactType = "APK"
-                releaseNotes = "Blues Market 테스트 빌드 - 소셜 로그인 + 홈 대시보드"
-                testers = "opgun3623@gmail.com"
+                releaseNotes = "Blues Market v1.0 - 홈 대시보드 + OCR + 번역 + 검색"
+                testers      = "opgun3623@gmail.com"
             }
         }
         release {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
 
@@ -52,21 +44,17 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     kotlin {
-        compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
-        }
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
-
     buildFeatures {
-        compose = true
+        compose     = true
         viewBinding = true
     }
 }
 
 dependencies {
-    // AndroidX & UI
+    // ── AndroidX ────────────────────────────────────────────────────────────
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
@@ -76,15 +64,15 @@ dependencies {
     implementation(libs.androidx.lifecycle.common)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.compose)
-    
-    // Coroutines
+
+    // ── Coroutines ──────────────────────────────────────────────────────────
     implementation(libs.kotlinx.coroutines.android)
-    
-    // Networking & Serialization
+
+    // ── Networking ──────────────────────────────────────────────────────────
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
 
-    // Firebase
+    // ── Firebase ────────────────────────────────────────────────────────────
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
@@ -92,24 +80,32 @@ dependencies {
     implementation(libs.firebase.messaging)
     implementation(libs.firebase.analytics)
     implementation(libs.google.auth)
+
+    // ── 소셜 로그인 ──────────────────────────────────────────────────────────
     implementation(libs.kakao.user)
     implementation(libs.kakao.share)
 
-    // AI & Translation (ML Kit)
+    // ── ML Kit — 번역 + OCR ──────────────────────────────────────────────────
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    // ★ 추가: OCR 텍스트 인식 (라틴/영문)
+    implementation("com.google.mlkit:text-recognition:16.0.0")
+    // ★ 추가: OCR 한국어 인식
+    implementation("com.google.mlkit:text-recognition-korean:16.0.0")
 
-    // MongoDB Atlas (Realm)
+    // ── Realm ──────────────────────────────────────────────────────────────
     implementation(libs.realm.library.sync)
 
-    // Compose
+    // ── Compose BOM ─────────────────────────────────────────────────────────
     implementation(libs.coil.compose)
     implementation(platform("androidx.compose:compose-bom:2024.06.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")  // ★ 아이콘 전체
 
+    // ── 테스트 ──────────────────────────────────────────────────────────────
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
