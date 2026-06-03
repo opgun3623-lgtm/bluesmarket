@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Blues Market | 중고거래</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <style>
+        :root { --amber: #FFBA20; --amber-dim: #FF8A00; --bg: #0E141A; --surface: #151C24; --text: #DDE3EB; --text-gray: #5A6880; }
+        body { font-family: 'Noto Sans KR', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        .amber-gradient { background: linear-gradient(135deg, var(--amber), var(--amber-dim)); }
+        .glass-top { background: rgba(14, 20, 26, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+        .category-chip { white-space: nowrap; border: 1px solid rgba(255, 186, 32, 0.15); background: rgba(255, 255, 255, 0.04); cursor: pointer; transition: all 0.2s; padding: 6px 16px; border-radius: 999px; font-size: 14px; color: var(--text-gray); }
+        .category-chip.active { background: var(--amber); color: #412D00; border: none; font-weight: bold; }
+        .bottom-sheet { position: fixed; inset: 0; z-index: 100; visibility: hidden; pointer-events: none; }
+        .bottom-sheet.open { visibility: visible; pointer-events: all; }
+        .sheet-content { position: absolute; bottom: 0; left: 0; right: 0; background: var(--surface); border-radius: 2.5rem 2.5rem 0 0; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); max-height: 92vh; overflow-y: auto; padding-bottom: 80px; }
+        .bottom-sheet.open .sheet-content { transform: translateY(0); }
+        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); opacity: 0; transition: opacity 0.3s; }
+        .bottom-sheet.open .overlay { opacity: 1; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24; }
+        .fill-1 { font-variation-settings: 'FILL' 1; }
+        .sold-overlay { background: rgba(0,0,0,0.6); position: absolute; inset:0; display: flex; align-items: center; justify-content: center; border-radius: 1rem; font-weight: bold; font-size: 12px; color: white; }
+
+        /* Tabs Content */
+        .tab-content { display: none; padding-top: 56px; padding-bottom: 80px; }
+        .tab-content.active { display: block; }
+
+        /* MyPage Styles */
+        .profile-section { padding: 24px 16px; display: flex; align-items: center; gap: 16px; background: var(--surface); margin-bottom: 1px; }
+        .profile-avatar { width: 64px; height: 64px; border: 2px solid var(--amber); border-radius: 1.5rem; object-fit: cover; }
+        .trade-stats { display: flex; background: var(--surface); padding: 16px; gap: 1px; }
+        .trade-stats .stat { flex: 1; text-align: center; cursor: pointer; }
+        .stat-num { font-size: 18px; font-weight: bold; color: var(--amber); }
+        .stat-label { font-size: 11px; color: var(--text-gray); margin-top: 4px; }
+        .menu-list { margin-top: 12px; background: var(--surface); }
+        .menu-item { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.03); display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 15px; }
+
+        /* Chat List Item */
+        .chat-room-item { padding: 16px; display: flex; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer; }
+        .chat-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+        .unread-badge { min-width: 18px; height: 18px; background: #FF4D6D; border-radius: 9px; color: white; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+
+        /* Common */
+        .empty-state { text-align: center; padding: 100px 20px; color: var(--text-gray); }
+        .empty-state button { margin-top: 16px; background: var(--amber); color: #412D00; font-weight: bold; padding: 10px 24px; border-radius: 12px; }
+
+        /* Modal (Post) */
+        .modal-full { position: fixed; inset: 0; background: var(--bg); z-index: 110; display: none; flex-direction: column; }
+        .modal-full.open { display: flex; }
+        .post-body { flex: 1; overflow-y: auto; padding: 20px; }
+        input, textarea { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px; color: white; width: 100%; outline: none; }
+        input:focus, textarea:focus { border-color: var(--amber); background: rgba(255,186,32,0.05); }
+        .photo-add-btn { width: 76px; height: 76px; border: 1px dashed rgba(255,186,32,0.25); background: rgba(255,186,32,0.04); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+        /* Chat Panel Style */
+        #chat-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 100%; max-width: 420px; background: #151C24; z-index: 300; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(0,0,0,0.5); }
+        #msg-list { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; }
+        .msg-wrap { display: flex; flex-direction: column; margin-bottom: 12px; }
+        .msg-wrap.mine { align-items: flex-end; }
+        .msg-wrap.theirs { align-items: flex-start; }
+        .msg-bubble { max-width: 80%; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
+        .mine .msg-bubble { background: #FFBA20; color: #412D00; border-radius: 18px 18px 4px 18px; }
+        .theirs .msg-bubble { background: #2F353C; color: #DDE3EB; border-radius: 18px 18px 18px 4px; }
+        .msg-time { font-size: 10px; color: #5A6880; margin-top: 4px; }
+        #chat-input-area { background: #1A222C; border-top: 1px solid rgba(255,255,255,0.05); padding: 12px 16px; display: flex; gap: 10px; align-items: flex-end; }
+        #chat-textarea { flex: 1; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 12px; color: white; resize: none; max-height: 100px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <nav class="fixed top-0 left-0 right-0 z-40 glass-top border-b border-white/5 h-14 flex items-center px-4 justify-between">
+        <div id="location-btn" class="flex items-center gap-1 cursor-pointer">
+            <span id="current-location" class="font-bold text-lg text-white">즈엉동 · 푸꾸옥</span>
+            <span class="material-symbols-outlined text-xl text-[#FFBA20]">expand_more</span>
+        </div>
+        <div class="flex items-center gap-3">
+            <span onclick="toggleSearch(true)" class="material-symbols-outlined text-gray-400 cursor-pointer">search</span>
+            <div id="nav-user"></div>
+        </div>
+    </nav>
+
+    <!-- Search Bar Overlay -->
+    <div id="search-bar" style="display:none; padding-top: 56px;" class="fixed top-0 left-0 right-0 z-30 px-4 py-2 bg-[#151C24] border-b border-white/5">
+        <div class="flex items-center gap-2 bg-white/5 rounded-xl px-4 py-2">
+            <span class="material-symbols-outlined text-gray-500 text-xl">search</span>
+            <input id="search-input" type="text" placeholder="상품명, 지역으로 검색" class="flex-1 bg-transparent text-white text-sm outline-none" oninput="handleSearch(this.value)">
+            <span onclick="toggleSearch(false)" class="material-symbols-outlined text-gray-500 text-xl cursor-pointer">close</span>
+        </div>
+    </div>
+
+    <!-- Tab Content: Home -->
+    <div id="tab-home" class="tab-content active">
+        <div id="category-container" class="flex overflow-x-auto gap-2 px-4 py-3 hide-scrollbar border-b border-white/5"></div>
+        <div class="flex items-center justify-between px-4 py-3 text-xs text-gray-500">
+            <div class="flex gap-2">
+                <div id="btn-toggle-available" class="flex items-center gap-1 border border-white/10 rounded-full px-3 py-1.5 cursor-pointer transition-all">
+                    <span class="material-symbols-outlined text-sm">check_circle</span>
+                    <span>거래가능만</span>
+                </div>
+            </div>
+            <select id="sort-selector" class="bg-transparent border-none font-bold text-gray-400 cursor-pointer p-0 text-xs focus:ring-0">
+                <option value="latest">최신순</option>
+                <option value="price-low">낮은가격순</option>
+                <option value="price-high">높은가격순</option>
+            </select>
+        </div>
+        <div id="item-list" class="divide-y divide-white/5 min-h-[400px]"></div>
+    </div>
+
+    <!-- Tab Content: Chat -->
+    <div id="tab-chat" class="tab-content">
+        <div id="chat-list-container" class="divide-y divide-white/5"></div>
+    </div>
+
+    <!-- Tab Content: Wishlist -->
+    <div id="tab-wishlist" class="tab-content">
+        <div id="wishlist-container" class="divide-y divide-white/5"></div>
+    </div>
+
+    <!-- Tab Content: MyPage -->
+    <div id="tab-mypage" class="tab-content">
+        <div id="mypage-container"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 glass-top border-t border-white/5 h-16 flex items-center justify-around safe-bottom">
+        <div onclick="switchTab('home')" id="btn-nav-home" class="flex flex-col items-center gap-0.5 text-[#FFBA20] cursor-pointer">
+            <span class="material-symbols-outlined fill-1">home</span><span class="text-[10px] font-bold">홈</span>
+        </div>
+        <div onclick="switchTab('home')" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="material-symbols-outlined">storefront</span><span class="text-[10px] font-bold">중고거래</span>
+        </div>
+        <div onclick="switchTab('chat')" id="btn-nav-chat" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="material-symbols-outlined">chat</span><span class="text-[10px] font-bold">채팅</span>
+        </div>
+        <div onclick="switchTab('wishlist')" id="btn-nav-wishlist" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="material-symbols-outlined">favorite</span><span class="text-[10px] font-bold">찜</span>
+        </div>
+        <div onclick="switchTab('mypage')" id="btn-nav-mypage" class="flex flex-col items-center gap-0.5 text-gray-500 cursor-pointer">
+            <span class="material-symbols-outlined">person</span><span class="text-[10px] font-bold">나의</span>
+        </div>
+    </nav>
+
+    <!-- FAB -->
+    <button id="fab-write" class="fixed right-5 bottom-20 z-30 w-14 h-14 rounded-2xl amber-gradient shadow-xl flex items-center justify-center border border-white/20 active:scale-90 transition-transform">
+        <span class="material-symbols-outlined text-3xl text-[#0E141A] font-bold">edit</span>
+    </button>
+
+    <!-- Detail Bottom Sheet -->
+    <div id="detail-sheet" class="bottom-sheet">
+        <div class="overlay" onclick="closeDetail()"></div>
+        <div class="sheet-content hide-scrollbar">
+            <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mt-3 mb-1"></div>
+            <div id="detail-dynamic-content"></div>
+        </div>
+        <div class="fixed bottom-0 left-0 right-0 glass-top border-t border-white/5 p-4 flex items-center gap-4 safe-bottom z-[101]">
+            <button id="detail-like-btn" class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center active:scale-90 transition-transform">
+                <span id="detail-like-icon" class="material-symbols-outlined text-gray-400 text-2xl">favorite</span>
+            </button>
+            <div class="flex-1"><p id="detail-price-text" class="font-extrabold text-xl text-[#FFBA20]"></p></div>
+            <button id="detail-chat-btn" class="bg-[#FFBA20] text-[#0E141A] font-extrabold px-8 h-14 rounded-2xl shadow-lg active:scale-95 transition-all">채팅하기</button>
+        </div>
+    </div>
+
+    <!-- Registration Modal -->
+    <div id="post-modal" class="modal-full">
+        <nav class="sticky top-0 glass-top border-b border-white/5 h-14 flex items-center px-4 justify-between z-10">
+            <button onclick="closePostModal()" class="material-symbols-outlined text-gray-400">close</button>
+            <span class="font-bold text-base text-white">중고거래 등록</span>
+            <button id="btn-submit-post" class="text-[#FFBA20] font-bold text-base">완료</button>
+        </nav>
+        <div class="post-body space-y-6">
+            <div class="flex gap-3 overflow-x-auto hide-scrollbar py-2">
+                <div class="photo-add-btn" onclick="document.getElementById('img-input').click()">
+                    <span class="material-symbols-outlined text-[#FFBA20]/50 text-2xl">add_photo_alternate</span>
+                    <span id="photo-count" class="text-[10px] text-[#FFBA20]/50 mt-1">0/10</span>
+                    <input type="file" id="img-input" multiple accept="image/*" class="hidden">
+                </div>
+                <div id="photo-previews" class="flex gap-3"></div>
+            </div>
+            <input type="text" id="post-title" placeholder="상품명을 입력해주세요">
+
+            <div class="space-y-2">
+                <p class="text-xs font-bold text-gray-500 ml-1">카테고리</p>
+                <div id="post-category-list" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="space-y-3">
+                <input type="number" id="post-price" placeholder="가격을 입력해주세요 (VND)">
+                <div class="flex gap-4 ml-1">
+                    <label class="flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" id="post-is-negotiable" class="w-4 h-4 accent-[#FFBA20]"> 가격 제안하기</label>
+                    <label class="flex items-center gap-2 text-xs text-gray-400 cursor-pointer"><input type="checkbox" id="post-is-free" class="w-4 h-4 accent-[#FFBA20]"> 무료나눔</label>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-xs font-bold text-gray-500 ml-1">상품 상태</p>
+                <div id="post-condition-list" class="flex gap-2"></div>
+            </div>
+
+            <textarea id="post-desc" rows="6" placeholder="상품에 대한 자세한 설명을 적어주세요."></textarea>
+
+            <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl px-4 py-3">
+                <span class="material-symbols-outlined text-amber">location_on</span>
+                <input type="text" id="post-location" value="즈엉동 · 푸꾸옥" class="border-none bg-transparent p-0 text-sm">
+            </div>
+            <div id="submit-loading" class="hidden items-center justify-center py-4">
+                <div class="w-6 h-6 border-2 border-[#FFBA20] border-t-transparent rounded-full animate-spin"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div id="chat-panel">
+        <nav class="glass-top border-b border-white/5 h-14 flex items-center px-4 gap-4">
+            <button onclick="closeChatPanel()" class="material-symbols-outlined text-gray-400">arrow_back</button>
+            <div class="flex items-center gap-2 overflow-hidden">
+                <img id="chat-item-img" src="" class="w-9 h-9 rounded-lg object-cover flex-shrink-0 bg-gray-800">
+                <div class="truncate">
+                    <p id="chat-item-title" class="font-bold text-sm text-white truncate"></p>
+                    <p id="chat-item-price" class="text-xs text-[#FFBA20] font-bold"></p>
+                </div>
+            </div>
+        </nav>
+        <div id="msg-list" class="hide-scrollbar"></div>
+        <div id="chat-input-area" class="safe-bottom">
+            <textarea id="chat-textarea" placeholder="메시지를 입력하세요" rows="1"></textarea>
+            <button id="btn-send-msg" class="w-11 h-11 rounded-xl amber-gradient flex items-center justify-center text-[#0E141A]"><span class="material-symbols-outlined font-bold">send</span></button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#1A222C] border border-[#FFBA20]/20 text-[#FFBA20] px-6 py-3 rounded-full text-sm font-bold opacity-0 transition-all duration-300 pointer-events-none z-[400] shadow-2xl"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, getDoc, doc, query, orderBy, where, updateDoc, increment, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+        import { getDatabase, ref as dbRef, push, onValue, set, get, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+        import { firebaseConfig } from "/firebase-config.js";
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+        const database = getDatabase(app);
+
+        let currentItems = [];
+        let selectedCategory = '전체';
+        let onlyAvailable = false;
+        let selectedFiles = [];
+        let activeChatRoomId = null;
+        let postSelectedCategory = null;
+        let postSelectedCondition = 'USED';
+
+        const user = getLocalUser();
+        const categories = ["전체", "전자기기", "의류", "가구", "스포츠", "도서", "식품", "차량", "기타"];
+
+        /* ===== TAB SWITCHING ===== */
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.add('active');
+
+            document.querySelectorAll('nav.fixed.bottom-0 div').forEach(el => {
+                el.classList.remove('text-[#FFBA20]');
+                el.classList.add('text-gray-500');
+                const icon = el.querySelector('.material-symbols-outlined');
+                if(icon) icon.classList.remove('fill-1');
+            });
+
+            const activeBtn = document.getElementById(`btn-nav-${tab}`);
+            if(activeBtn) {
+                activeBtn.classList.add('text-[#FFBA20]');
+                activeBtn.classList.remove('text-gray-500');
+                activeBtn.querySelector('.material-symbols-outlined').classList.add('fill-1');
+            }
+
+            if (tab === 'chat') loadChatList();
+            if (tab === 'wishlist') loadWishlist();
+            if (tab === 'mypage') loadMyPage();
+        };
+
+        /* ===== UI INITIALIZATION ===== */
+        async function init() {
+            renderNavUser();
+            renderCategoryChips();
+            initLocation();
+            initFilters();
+            initPostForm();
+            loadItems();
+
+            document.getElementById('fab-write').onclick = () => {
+                if (!user) { goToLogin(); return; }
+                openPostModal();
+            };
+        }
+
+        /* [1] 위치 기반 서비스 */
+        function initLocation() {
+            document.getElementById('location-btn').addEventListener('click', () => {
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => { showToast('📍 현재 위치로 설정됐어요'); },
+                        () => { showLocationPicker(); }
+                    );
+                } else {
+                    showLocationPicker();
+                }
+            });
+        }
+
+        function showLocationPicker() {
+            const locations = ['즈엉동', '안트이', '소나시', '바이쫑', '로컬팜', '푸꾸옥 전체'];
+            const picked = prompt('지역을 선택하세요:\n' + locations.map((l,i)=>`${i+1}. ${l}`).join('\n'));
+            if (picked) {
+                const idx = parseInt(picked) - 1;
+                if (locations[idx]) {
+                    document.getElementById('current-location').textContent = locations[idx];
+                    showToast('📍 ' + locations[idx] + '로 변경됐어요');
+                }
+            }
+        }
+
+        /* [2] 검색 기능 */
+        window.toggleSearch = (show) => {
+            const bar = document.getElementById('search-bar');
+            bar.style.display = show ? 'block' : 'none';
+            if (show) {
+                document.getElementById('search-input').focus();
+            } else {
+                document.getElementById('search-input').value = '';
+                renderItems(currentItems, 'item-list');
+            }
+        };
+
+        window.handleSearch = (keyword) => {
+            if (!keyword.trim()) {
+                renderItems(currentItems, 'item-list');
+                return;
+            }
+            const filtered = currentItems.filter(item =>
+                item.title.toLowerCase().includes(keyword.toLowerCase()) ||
+                item.location.toLowerCase().includes(keyword.toLowerCase()) ||
+                (item.description || '').toLowerCase().includes(keyword.toLowerCase())
+            );
+            renderItems(filtered, 'item-list');
+        };
+
+        /* [3] 필터 및 [4] 정렬 초기화 */
+        function initFilters() {
+            const btnAvail = document.getElementById('btn-toggle-available');
+            btnAvail.addEventListener('click', function() {
+                onlyAvailable = !onlyAvailable;
+                if (onlyAvailable) {
+                    this.classList.add('border-[#FFBA20]', 'text-[#FFBA20]');
+                    this.classList.remove('border-white/10', 'text-gray-500');
+                } else {
+                    this.classList.remove('border-[#FFBA20]', 'text-[#FFBA20]');
+                    this.classList.add('border-white/10', 'text-gray-500');
+                }
+                loadItems();
+            });
+
+            document.getElementById('sort-selector').addEventListener('change', function() {
+                const val = this.value;
+                let sorted = [...currentItems];
+                if (val === 'latest') sorted.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+                else if (val === 'price-low') sorted.sort((a,b) => (a.price||0) - (b.price||0));
+                else if (val === 'price-high') sorted.sort((a,b) => (b.price||0) - (a.price||0));
+
+                renderItems(sorted, 'item-list');
+                showToast(val === 'latest' ? '최신순으로 정렬됐어요' : val === 'price-low' ? '낮은 가격순이에요' : '높은 가격순이에요');
+            });
+        }
+
+        /* [5] 상품 등록 완전 구현 */
+        function initPostForm() {
+            const postCategories = [
+                {id:'전자기기', label:'📱 전자기기'}, {id:'의류', label:'👕 의류'},
+                {id:'가구', label:'🪑 가구'}, {id:'스포츠', label:'⚽ 스포츠'},
+                {id:'도서', label:'📚 도서'}, {id:'식품', label:'🥭 식품'},
+                {id:'차량', label:'🏍️ 차량'}, {id:'기타', label:'📦 기타'}
+            ];
+            document.getElementById('post-category-list').innerHTML = postCategories.map(c => `
+                <div class="category-chip" onclick="selectPostCategory('${c.id}', this)">${c.label}</div>`).join('');
+
+            window.selectPostCategory = (id, el) => {
+                document.querySelectorAll('#post-category-list .category-chip').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+                postSelectedCategory = id;
+            };
+
+            const conditions = [{id:'NEW', label:'새상품'}, {id:'LIKE_NEW', label:'거의새것'}, {id:'USED', label:'사용감있음'}];
+            document.getElementById('post-condition-list').innerHTML = conditions.map(c => `
+                <div class="category-chip ${c.id === 'USED' ? 'active' : ''}" onclick="selectPostCondition('${c.id}', this)">${c.label}</div>`).join('');
+
+            window.selectPostCondition = (id, el) => {
+                document.querySelectorAll('#post-condition-list .category-chip').forEach(c => c.classList.remove('active'));
+                el.classList.add('active');
+                postSelectedCondition = id;
+            };
+
+            document.getElementById('img-input').addEventListener('change', function() {
+                const files = Array.from(this.files);
+                selectedFiles = [...selectedFiles, ...files].slice(0, 10);
+                renderPreviews();
+            });
+
+            document.getElementById('post-is-free').addEventListener('change', function() {
+                const priceInput = document.getElementById('post-price');
+                priceInput.disabled = this.checked;
+                priceInput.style.opacity = this.checked ? '0.4' : '1';
+                if (this.checked) priceInput.value = '0';
+            });
+
+            document.getElementById('btn-submit-post').addEventListener('click', submitPost);
+        }
+
+        function renderPreviews() {
+            document.getElementById('photo-count').textContent = selectedFiles.length + '/10';
+            const preview = document.getElementById('photo-previews');
+            preview.innerHTML = '';
+            selectedFiles.forEach((file, i) => {
+                const url = URL.createObjectURL(file);
+                preview.innerHTML += `
+                    <div class="relative flex-shrink-0">
+                        <img src="${url}" class="w-[76px] h-[76px] rounded-xl object-cover">
+                        <button onclick="removePhoto(${i})" class="absolute -top-2 -right-2 w-5 h-5 bg-red-500 rounded-full text-white text-xs flex items-center justify-center">✕</button>
+                        ${i===0 ? '<span class="absolute bottom-0 left-0 right-0 text-[9px] text-center bg-black/60 text-[#FFBA20] rounded-b-xl">대표</span>' : ''}
+                    </div>`;
+            });
+        }
+
+        window.removePhoto = (i) => {
+            selectedFiles.splice(i, 1);
+            renderPreviews();
+        };
+
+        async function submitPost() {
+            const title = document.getElementById('post-title').value.trim();
+            const price = document.getElementById('post-price').value;
+            const desc = document.getElementById('post-desc').value.trim();
+            const location = document.getElementById('post-location').value.trim();
+            const isFree = document.getElementById('post-is-free').checked;
+            const isNegotiable = document.getElementById('post-is-negotiable').checked;
+
+            if (!title) { showToast('상품명을 입력해주세요'); return; }
+            if (!postSelectedCategory) { showToast('카테고리를 선택해주세요'); return; }
+            if (!isFree && !price) { showToast('가격을 입력하거나 무료나눔을 선택해주세요'); return; }
+
+            const submitBtn = document.getElementById('btn-submit-post');
+            const loading = document.getElementById('submit-loading');
+            submitBtn.disabled = true;
+            loading.classList.remove('hidden');
+            loading.classList.add('flex');
+
+            try {
+                const imageUrls = [];
+                for (const file of selectedFiles) {
+                    const path = `images/usedItems/${user.uid}/${Date.now()}_${file.name}`;
+                    const storRef = ref(storage, path);
+                    await uploadBytes(storRef, file);
+                    imageUrls.push(await getDownloadURL(storRef));
+                }
+
+                await addDoc(collection(db, 'usedItems'), {
+                    title, price: isFree ? 0 : parseInt(price) || 0, isFree, isPriceNegotiable: isNegotiable,
+                    category: postSelectedCategory, condition: postSelectedCondition, status: 'AVAILABLE',
+                    description: desc, location: location || '즈엉동', imageUrls,
+                    sellerId: user.uid, sellerName: user.name, sellerAvatar: user.avatar || '',
+                    sellerTemperature: 36.5, viewCount: 0, likeCount: 0, chatCount: 0, createdAt: Date.now()
+                });
+
+                closePostModal();
+                showToast('🎉 상품이 등록됐어요!');
+                resetPostForm();
+                loadItems();
+            } catch(e) {
+                showToast('오류: ' + e.message);
+            } finally {
+                submitBtn.disabled = false;
+                loading.classList.add('hidden');
+                loading.classList.remove('flex');
+            }
+        }
+
+        function resetPostForm() {
+            document.getElementById('post-title').value = '';
+            document.getElementById('post-price').value = '';
+            document.getElementById('post-desc').value = '';
+            document.getElementById('post-is-free').checked = false;
+            document.getElementById('post-is-negotiable').checked = false;
+            document.getElementById('post-price').disabled = false;
+            document.getElementById('post-price').style.opacity = '1';
+            selectedFiles = [];
+            document.getElementById('photo-previews').innerHTML = '';
+            document.getElementById('photo-count').textContent = '0/10';
+            postSelectedCategory = null;
+            document.querySelectorAll('#post-category-list .category-chip').forEach(c => c.classList.remove('active'));
+        }
+
+        /* ===== UI RENDERING HELPERS ===== */
+        function renderNavUser() {
+            const container = document.getElementById('nav-user');
+            if (user) container.innerHTML = `<img src="${user.avatar}" class="w-8 h-8 rounded-full border-2 border-[#FFBA20]" onclick="window.location.href='/'">`;
+            else container.innerHTML = `<button onclick="goToLogin()" class="bg-[#FFBA20] text-[#412D00] px-4 py-1.5 rounded-full text-xs font-bold">로그인</button>`;
+        }
+
+        function renderCategoryChips() {
+            const container = document.getElementById('category-container');
+            container.innerHTML = categories.map(cat => `<div class="category-chip ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</div>`).join('');
+        }
+        window.selectCategory = (cat) => { selectedCategory = cat; renderCategoryChips(); loadItems(); };
+
+        /* ===== DATA LOADING ===== */
+        async function loadItems() {
+          const listEl = document.getElementById('item-list');
+          listEl.innerHTML = '<div class="p-10 text-center text-gray-500">불러오는 중...</div>';
+          try {
+            const snap = await getDocs(collection(db,'usedItems'));
+            let items = snap.docs.map(d=>({id:d.id,...d.data()}));
+            if (selectedCategory !== '전체') items = items.filter(i=>i.category===selectedCategory);
+            if (onlyAvailable) items = items.filter(i=>i.status==='AVAILABLE');
+            items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+            currentItems = items;
+            if (currentItems.length === 0) { await seedSampleData(); return; }
+            renderItems(currentItems, 'item-list');
+          } catch(err) {
+            console.error(err);
+            listEl.innerHTML = '<div class="p-10 text-center text-red-400">⚠️ ' + err.message + '</div>';
+          }
+        }
+
+        async function seedSampleData() {
+          const samples = [
+            {title:'필름 카메라 세트',price:2160000, isFree:false,category:'전자기기', condition:'NEW',status:'AVAILABLE', description:'캐논 AE-1 필름카메라입니다. 상태 아주 좋아요.', location:'즈엉동',sellerName:'김민준', sellerAvatar:'',sellerId:'sample1', sellerTemperature:37.2,viewCount:84, likeCount:12,chatCount:3, imageUrls:['https://picsum.photos/seed/cam1/400/300'], createdAt:Date.now()-7200000},
+            {title:'미사용 요가 매트',price:320000, isFree:false,category:'스포츠', condition:'LIKE_NEW',status:'AVAILABLE', description:'한번도 안쓴 요가매트입니다.', location:'안트이',sellerName:'이수연', sellerAvatar:'',sellerId:'sample2', sellerTemperature:36.5,viewCount:41, likeCount:8,chatCount:2, imageUrls:['https://picsum.photos/seed/yoga1/400/300'], createdAt:Date.now()-21600000},
+            {title:'야마하 엑시즈 2022년식',price:18500000, isFree:false,category:'차량', condition:'USED',status:'RESERVED', description:'2022년식 야마하 엑시즈 정비 완료.', location:'소나시',sellerName:'박철수', sellerAvatar:'',sellerId:'sample3', sellerTemperature:38.1,viewCount:203, likeCount:31,chatCount:8, imageUrls:['https://picsum.photos/seed/bike1/400/300'], createdAt:Date.now()-172800000}
+          ];
+          for (const item of samples) { await addDoc(collection(db,'usedItems'), item); }
+          showToast('🎉 샘플 데이터 추가 완료!');
+          setTimeout(()=>loadItems(), 1000);
+        }
+
+        function renderItems(items, targetId) {
+            const listEl = document.getElementById(targetId);
+            if (items.length === 0) { listEl.innerHTML = '<div class="p-20 text-center text-gray-500">상품이 없습니다.</div>'; return; }
+            listEl.innerHTML = items.map(item => `
+                <div class="p-4 flex gap-4 active:bg-white/5 cursor-pointer relative" onclick="openDetail('${item.id}')">
+                    <div class="w-[100px] h-[100px] rounded-2xl overflow-hidden flex-shrink-0 bg-gray-900 relative">
+                        <img src="${item.imageUrls?.[0] || 'https://via.placeholder.com/200'}" class="w-full h-full object-cover">
+                        ${item.status === 'SOLD' ? '<div class="sold-overlay">거래완료</div>' : ''}
+                    </div>
+                    <div class="flex flex-col justify-between py-0.5 flex-1 min-w-0">
+                        <div>
+                            <div class="flex items-center gap-1.5 mb-1">
+                                ${item.condition === 'NEW' ? '<span class="bg-[#4ECDC4]/10 text-[#4ECDC4] text-[10px] font-bold px-1.5 py-0.5 rounded">새상품</span>' : ''}
+                                <h3 class="text-[15px] font-bold truncate text-white">${item.title}</h3>
+                            </div>
+                            <p class="text-xs text-gray-500">${item.location} · ${timeAgo(item.createdAt)}</p>
+                        </div>
+                        <div class="flex justify-between items-end">
+                            <span class="text-lg font-bold text-[#FFBA20]">${item.isFree ? '무료나눔 🌱' : formatPrice(item.price)}</span>
+                            <div class="text-[11px] text-gray-500 flex gap-2">
+                                <span>💬 ${item.chatCount || 0}</span>
+                                <span id="like-count-${item.id}">❤️ ${item.likeCount || 0}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button data-like="${item.id}" onclick="event.stopPropagation(); toggleLike('${item.id}', this)" class="absolute top-4 right-4 text-gray-600 text-2xl">🤍</button>
+                </div>`).join('');
+            checkLikedStatus(items);
+        }
+
+        /* ===== CHAT LIST, WISHLIST, MYPAGE ===== */
+        async function loadChatList() {
+            const container = document.getElementById('chat-list-container');
+            if (!user) { showLoginRequired('tab-chat'); return; }
+            container.innerHTML = '<div class="p-10 text-center text-gray-500">채팅 목록 로딩 중...</div>';
+            onValue(dbRef(database, 'chatRooms'), (snapshot) => {
+                const rooms = [];
+                snapshot.forEach(child => {
+                    const room = { id: child.key, ...child.val() };
+                    if (room.buyerId === user.uid || room.sellerId === user.uid) rooms.push(room);
+                });
+                rooms.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+                if (rooms.length === 0) { container.innerHTML = '<div class="empty-state">💬<p>채팅 내역이 없어요</p></div>'; return; }
+                container.innerHTML = rooms.map(room => {
+                    const otherName = room.buyerId === user.uid ? room.sellerName : room.buyerName;
+                    return `
+                    <div class="chat-room-item" onclick="openChatPanelById('${room.id}')">
+                        <img src="${room.itemImage || 'https://via.placeholder.com/100'}" class="chat-thumb">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline">
+                                <span class="font-bold text-[15px]">${otherName}</span>
+                                <span class="text-[10px] text-gray-600">${timeAgo(room.lastMessageTime || room.createdAt)}</span>
+                            </div>
+                            <p class="text-sm text-gray-500 truncate mt-0.5">${escapeHtml(room.lastMessage || '메시지가 없습니다.')}</p>
+                        </div>
+                    </div>`;
+                }).join('');
+            });
+        }
+
+        window.openChatPanelById = async (roomId) => {
+            const snap = await get(dbRef(database, `chatRooms/${roomId}`));
+            if(snap.exists()) openChatPanel(roomId, snap.val());
+        };
+
+        async function loadWishlist() {
+            const container = document.getElementById('wishlist-container');
+            if (!user) { showLoginRequired('tab-wishlist'); return; }
+            container.innerHTML = '<div class="p-10 text-center text-gray-500">관심 목록 로딩 중...</div>';
+            try {
+                const likesSnap = await getDocs(collection(db, 'likes', user.uid, 'items'));
+                const items = [];
+                for (const likeDoc of likesSnap.docs) {
+                    const itemSnap = await getDoc(doc(db, 'usedItems', likeDoc.id));
+                    if (itemSnap.exists()) items.push({ id: itemSnap.id, ...itemSnap.data() });
+                }
+                if (items.length === 0) { container.innerHTML = `<div class="empty-state">🤍<p>아직 찜한 상품이 없어요</p><button onclick="switchTab('home')">상품 구경하러 가기</button></div>`; return; }
+                renderItems(items, 'wishlist-container');
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadMyPage() {
+            const container = document.getElementById('mypage-container');
+            if (!user) { container.innerHTML = `<div class="empty-state">👤<p>로그인이 필요해요</p><button onclick="goToLogin()">로그인하기</button></div>`; return; }
+            const myItemsSnap = await getDocs(query(collection(db, 'usedItems'), where('sellerId', '==', user.uid)));
+            const myItems = myItemsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+            const stats = { AVAILABLE: 0, RESERVED: 0, SOLD: 0 };
+            myItems.forEach(i => stats[i.status]++);
+            container.innerHTML = `
+                <div class="profile-section">
+                    <img src="${user.avatar}" class="profile-avatar" onerror="this.src='https://i.pravatar.cc/100'">
+                    <div><h3 class="font-bold text-lg">${user.name}</h3><div class="text-[12px] text-[#FFBA20] font-bold mt-1">🌡️ 매너온도 36.5°</div></div>
+                </div>
+                <div class="trade-stats">
+                    <div class="stat"><div class="stat-num">${stats.AVAILABLE}</div><div class="stat-label">판매중</div></div>
+                    <div class="stat"><div class="stat-num">${stats.RESERVED}</div><div class="stat-label">예약중</div></div>
+                    <div class="stat"><div class="stat-num">${stats.SOLD}</div><div class="stat-label">거래완료</div></div>
+                </div>
+                <div class="menu-list">
+                    <div class="menu-item">📦 내가 올린 상품 <span class="text-xs text-gray-600">${myItems.length} →</span></div>
+                    <div class="menu-item" onclick="switchTab('wishlist')">❤️ 찜한 상품 →</div>
+                    <div class="menu-item" onclick="switchTab('chat')">💬 채팅 목록 →</div>
+                    <div class="menu-item" onclick="window.location.href='/'">🏠 블루스 마켓 홈 →</div>
+                </div>
+                <div class="p-6"><button class="w-full py-4 bg-white/5 text-[#FF4D6D] font-bold rounded-2xl" onclick="logout()">로그아웃</button></div>
+            `;
+        }
+
+        window.logout = () => { if (confirm('로그아웃 하시겠어요?')) { localStorage.removeItem('bm_user'); showToast('로그아웃 되었습니다.'); setTimeout(() => window.location.href = '/', 1000); } };
+
+        /* ===== LIKES & CHAT ===== */
+        window.toggleLike = async (itemId, btn) => {
+            if (!user) { goToLogin(); return; }
+            btn.disabled = true;
+            const likeRef = doc(db, 'likes', user.uid, 'items', itemId);
+            const snap = await getDoc(likeRef);
+            try {
+                if (snap.exists()) {
+                    await deleteDoc(likeRef);
+                    await updateDoc(doc(db, 'usedItems', itemId), { likeCount: increment(-1) });
+                    btn.innerHTML = '🤍'; showToast('찜을 취소했어요');
+                } else {
+                    await setDoc(likeRef, { itemId, likedAt: Date.now() });
+                    await updateDoc(doc(db, 'usedItems', itemId), { likeCount: increment(1) });
+                    btn.innerHTML = '❤️'; showToast('❤️ 찜 목록에 추가!');
+                }
+            } catch (e) { console.error(e); } finally { btn.disabled = false; }
+        };
+
+        async function checkLikedStatus(items) {
+            if (!user) return;
+            for (const item of items) {
+                const snap = await getDoc(doc(db, 'likes', user.uid, 'items', item.id));
+                if (snap.exists()) {
+                    const btn = document.querySelector(`[data-like="${item.id}"]`);
+                    if (btn) btn.innerHTML = '❤️';
+                }
+            }
+        }
+
+        window.startChat = async (item) => {
+            if (!user) { goToLogin(); return; }
+            if (user.uid === item.sellerId) { showToast('내 상품이에요!'); return; }
+            const roomId = `${user.uid}_${item.id}`;
+            const roomRef = dbRef(database, `chatRooms/${roomId}`);
+            const snap = await get(roomRef);
+            if (!snap.exists()) {
+                await set(roomRef, { itemId: item.id, itemTitle: item.title, itemImage: item.imageUrls?.[0] || '', buyerId: user.uid, buyerName: user.name, sellerId: item.sellerId, sellerName: item.sellerName, createdAt: Date.now() });
+                await updateDoc(doc(db, 'usedItems', item.id), { chatCount: increment(1) });
+            }
+            openChatPanel(roomId, item);
+        };
+
+        function openChatPanel(roomId, item) {
+            if (activeChatRoomId) off(dbRef(database, `messages/${activeChatRoomId}`));
+            activeChatRoomId = roomId;
+            document.getElementById('chat-panel').style.transform = 'translateX(0)';
+            document.getElementById('chat-item-img').src = item.itemImage || item.imageUrls?.[0] || '';
+            document.getElementById('chat-item-title').innerText = item.itemTitle || item.title;
+            document.getElementById('chat-item-price').innerText = item.isFree ? '무료' : formatPrice(item.price);
+            onValue(dbRef(database, `messages/${roomId}`), (snap) => {
+                const msgs = []; snap.forEach(c => msgs.push(c.val()));
+                document.getElementById('msg-list').innerHTML = msgs.map(m => `
+                    <div class="msg-wrap ${m.senderId === user.uid ? 'mine' : 'theirs'}">
+                        <div class="msg-bubble">${escapeHtml(m.text)}</div>
+                        <div class="msg-time">${timeAgo(m.createdAt)}</div>
+                    </div>`).join('');
+                document.getElementById('msg-list').scrollTop = document.getElementById('msg-list').scrollHeight;
+            });
+        }
+        window.closeChatPanel = () => { document.getElementById('chat-panel').style.transform = 'translateX(100%)'; if(activeChatRoomId) off(dbRef(database, `messages/${activeChatRoomId}`)); };
+
+        document.getElementById('btn-send-msg').onclick = () => {
+            const input = document.getElementById('chat-textarea');
+            const text = input.value.trim();
+            if (!text || !activeChatRoomId) return;
+            push(dbRef(database, `messages/${activeChatRoomId}`), { senderId: user.uid, text, createdAt: Date.now() });
+            set(dbRef(database, `chatRooms/${activeChatRoomId}/lastMessage`), text);
+            set(dbRef(database, `chatRooms/${activeChatRoomId}/lastMessageTime`), Date.now());
+            input.value = '';
+        };
+
+        /* ===== DETAIL MODAL ===== */
+        window.openDetail = async (id) => {
+            const item = currentItems.find(it => it.id === id);
+            if (!item) return;
+            document.getElementById('detail-dynamic-content').innerHTML = `
+                <div class="img-slider hide-scrollbar">${item.imageUrls?.map(url => `<img src="${url}" class="slide-img">`).join('') || '<div class="p-20 text-center">📷 사진 없음</div>'}</div>
+                <div class="p-6 space-y-6">
+                    <div class="flex items-center gap-3 pb-6 border-b border-white/5">
+                        <img src="${item.sellerAvatar || 'https://i.pravatar.cc/100'}" class="w-12 h-12 rounded-2xl object-cover">
+                        <div><p class="font-bold text-white">${item.sellerName || '판매자'}</p><p class="text-xs text-gray-500">${item.location}</p></div>
+                    </div>
+                    <div class="space-y-3">
+                        <h2 class="text-2xl font-bold text-white">${item.title}</h2>
+                        <p class="text-xs text-gray-500">${timeAgo(item.createdAt)}</p>
+                        <p class="text-[15px] leading-relaxed text-gray-300 pt-2 whitespace-pre-wrap">${item.description}</p>
+                    </div>
+                </div>`;
+            document.getElementById('detail-price-text').innerText = item.isFree ? '무료나눔 🌱' : formatPrice(item.price);
+            document.getElementById('detail-sheet').classList.add('open');
+            document.getElementById('detail-chat-btn').onclick = () => startChat(item);
+        };
+        window.closeDetail = () => document.getElementById('detail-sheet').classList.remove('open');
+        window.openPostModal = () => document.getElementById('post-modal').classList.add('open');
+        window.closePostModal = () => document.getElementById('post-modal').classList.remove('open');
+
+        /* ===== UTILS & HELPERS ===== */
+        function getLocalUser() { try { return JSON.parse(localStorage.getItem('bm_user')); } catch { return null; } }
+        function goToLogin() { window.location.href = '/?login=required&from=' + encodeURIComponent(location.href); }
+        function showToast(m) { const t = document.getElementById('toast'); t.innerText = m; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 2500); }
+        function timeAgo(t) { const d = (Date.now()-t)/1000; if(d<60) return '방금 전'; if(d<3600) return Math.floor(d/60)+'분 전'; if(d<86400) return Math.floor(d/3600)+'시간 전'; return Math.floor(d/86400)+'일 전'; }
+        function escapeHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+        function formatPrice(p) { return new Intl.NumberFormat('ko-KR').format(p) + ' VND'; }
+        function showLoginRequired(id) { document.getElementById(id).innerHTML = `<div class="empty-state">🔐<h3 class="text-white mt-4">로그인이 필요해요</h3><button onclick="goToLogin()">로그인하러 가기</button></div>`; }
+
+        init();
+    </script>
+</body>
+</html>

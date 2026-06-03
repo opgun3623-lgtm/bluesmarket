@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": ["firebase.json","**/.*","**/node_modules/**"],
+    "rewrites": [
+      {"source": "/junggo","destination": "/junggo/index.html"},
+      {"source": "/junggo/**","destination": "/junggo/index.html"},
+      {"source": "**","destination": "/index.html"}
+    ]
+  }
+}

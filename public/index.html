@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0e141a"/>
+  <title>Blues Market — 블루스 마켓</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <style>
+    :root {
+      --amber:       #ffba20;
+      --amber-dim:   #cc9200;
+      --amber-glow:  rgba(255,186,32,0.18);
+      --amber-soft:  rgba(255,186,32,0.08);
+      --gold:        #ff8a00;
+      --bg:          #0e141a;
+      --surface:     #151d25;
+      --surface-2:   #1c242d;
+      --surface-3:   #232c36;
+      --border:      rgba(255,255,255,0.07);
+      --border-gold: rgba(255,186,32,0.18);
+      --text:        #dde3eb;
+      --text-soft:   #a8b4c0;
+      --text-muted:  #5e6e7e;
+      --r-sm:  0.5rem;
+      --r-md:  1rem;
+      --r-lg:  1.5rem;
+      --r-xl:  2rem;
+      --r-full: 9999px;
+      --shadow-card: 0 4px 24px rgba(0,0,0,0.35), 0 1px 4px rgba(0,0,0,0.2);
+      --shadow-glow: 0 0 40px rgba(255,186,32,0.12);
+      --shadow-btn:  0 8px 32px rgba(255,138,0,0.35);
+      --nav-h: 64px;
+      --nav-bot: 72px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Be Vietnam Pro', sans-serif; font-size: 14px; line-height: 1.6;
+      overflow-x: hidden; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    .msi {
+      font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px;
+      line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block;
+      white-space: nowrap; direction: ltr;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle;
+    }
+    .msi-fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    .msi-sm { font-size: 18px; }
+    .msi-lg { font-size: 28px; }
+
+    /* ===== TOP NAV ===== */
+    #top-nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: var(--nav-h);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px;
+      background: rgba(14,20,26,0.92); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .nav-logo-text { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 800; color: var(--amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .hamburger-btn { width: 36px; height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; border-radius: var(--r-sm); flex-shrink: 0; }
+    .ham-line { width: 20px; height: 2px; background: var(--amber); border-radius: 2px; transition: all 0.3s; transform-origin: center; }
+    .hamburger-btn.open .ham-line:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger-btn.open .ham-line:nth-child(2) { opacity: 0; }
+    .hamburger-btn.open .ham-line:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .lang-pill { display: flex; align-items: center; gap: 4px; background: var(--amber-soft); border: 1px solid rgba(255,186,32,0.2); border-radius: var(--r-full); padding: 5px 10px; color: var(--amber); font-family: 'Space Grotesk', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
+
+    @media (max-width: 640px) {
+      .lang-pill { display: none; }
+      .nav-logo-text { max-width: 90px; font-size: 14px; }
+    }
+
+    .nav-btn { width: 36px; height: 36px; border-radius: var(--r-full); display: flex; align-items: center; justify-content: center; color: var(--text-soft); transition: background 0.2s; position: relative; }
+    .nav-btn .badge { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); border: 1.5px solid var(--bg); }
+
+    /* Login & User UI */
+    #login-btn {
+      background: var(--amber); color: #412D00; border: none; border-radius: 20px;
+      padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 13px;
+      box-shadow: 0 4px 12px rgba(255,186,32,0.2);
+    }
+    #user-info { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    #user-avatar { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--amber); transition: transform 0.2s; }
+    #user-avatar:active { transform: scale(0.95); }
+
+    /* ===== User Menu Dropdown ===== */
+    #user-menu {
+      display: none; position: fixed; right: 16px; top: 60px;
+      background: #1A222C; border-radius: 16px;
+      border: 1px solid rgba(255,186,32,0.15);
+      padding: 8px; min-width: 220px; z-index: 150;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(-10px); } to { opacity:1; transform: translateY(0); } }
+    .um-header { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); margin-bottom: 4px; }
+    .um-name { color: #DDE3EB; font-weight: 600; font-size: 14px; }
+    .um-item { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 10px; color: #a8b4c0; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+    .um-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+    .um-item.logout { color: #FF4D6D; }
+    .um-item.logout:hover { background: rgba(255,77,109,0.1); }
+
+    /* ===== DRAWER ===== */
+    #drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    #drawer-overlay.open { opacity: 1; pointer-events: all; }
+    #drawer { position: fixed; top: 0; left: 0; width: 280px; height: 100%; z-index: 201; background: var(--surface); border-right: 1px solid var(--border-gold); transform: translateX(-100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1); display: flex; flex-direction: column; }
+    #drawer.open { transform: translateX(0); }
+    .drawer-header { padding: 52px 20px 20px; border-bottom: 1px solid var(--border); }
+    .drawer-brand-text { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 800; color: var(--amber); margin-bottom: 16px; display: block; }
+    .drawer-user { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--amber-soft); border: 1px solid var(--border-gold); border-radius: var(--r-md); cursor: pointer; }
+    .drawer-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--amber), var(--gold)); display: flex; align-items: center; justify-content: center; color: #2a1a00; font-weight: 800; font-size: 16px; flex-shrink: 0; overflow: hidden; }
+    .drawer-user-info .name { font-size: 13px; font-weight: 700; }
+    .drawer-user-info .sub { font-size: 11px; color: var(--text-muted); }
+    .drawer-nav { flex: 1; padding: 12px; overflow-y: auto; }
+    .drawer-section-title { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); padding: 14px 12px 6px; }
+    .drawer-nav-item { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-md); color: var(--text-soft); font-size: 14px; font-weight: 600; transition: all 0.2s; margin-bottom: 2px; }
+    .drawer-nav-item.active { background: var(--amber-soft); color: var(--amber); }
+
+    .drawer-lang-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--r-md); background: var(--amber-soft); border: 1px solid var(--border-gold); margin: 8px 0; cursor: pointer; }
+    .drawer-lang-toggle .lang-label { font-size: 13px; font-weight: 700; color: var(--amber); }
+    .lang-toggle-switch { width: 48px; height: 26px; border-radius: 13px; background: var(--surface-3); border: 1px solid var(--border-gold); position: relative; transition: background 0.3s; }
+    .lang-toggle-switch.vi { background: rgba(255,186,32,0.2); }
+    .lang-toggle-knob { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--amber); transition: transform 0.3s; font-size: 10px; display: flex; align-items: center; justify-content: center; }
+    .lang-toggle-switch.vi .lang-toggle-knob { transform: translateX(22px); }
+
+    .drawer-footer { padding: 16px 12px; border-top: 1px solid var(--border); }
+    .drawer-footer-item { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--r-md); color: var(--text-muted); font-size: 13px; font-weight: 500; }
+
+    /* ===== MAIN ===== */
+    #main { padding-top: var(--nav-h); padding-bottom: calc(var(--nav-bot) + 16px); overflow-x: hidden; }
+
+    /* HERO */
+    #hero { position: relative; height: 400px; overflow: hidden; }
+    #hero-img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+    #hero-grad { position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,20,26,1) 0%, rgba(14,20,26,0.8) 25%, rgba(14,20,26,0.2) 65%, transparent 100%); }
+    #hero-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 0 20px 24px; }
+    .hero-tag { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .hero-tag-line { width: 28px; height: 1px; background: var(--amber); }
+    .hero-tag-text { font-family: 'Space Grotesk', sans-serif; font-size: 10px; color: var(--amber); letter-spacing: 0.25em; text-transform: uppercase; font-weight: 600; }
+    #hero-title { font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800; color: #fff; line-height: 1.3; letter-spacing: -0.02em; margin-bottom: 6px; }
+    #hero-title .hl { color: var(--amber); }
+    #hero-sub { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+    /* 검색창 */
+    #hero-search-wrap { width: 100%; padding: 0 16px; margin-top: -22px; position: relative; z-index: 10; }
+    #search-box { display: flex; align-items: center; background: var(--surface-2); border: 1px solid var(--border-gold); border-radius: var(--r-full); padding: 0 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.4), var(--shadow-glow); height: 48px; gap: 10px; width: 100%; }
+    #search-box .msi { color: var(--amber); font-size: 20px; flex-shrink: 0; }
+    #search-input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: 13px; font-weight: 500; min-width: 0; }
+    #search-input::placeholder { color: rgba(255,186,32,0.4); }
+
+    /* 섹션 */
+    .section { padding: 0 16px; margin-bottom: 28px; }
+    .section-first { padding-top: 32px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+    .section-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; color: var(--amber); }
+    .section-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .see-all { display: flex; align-items: center; gap: 2px; color: var(--amber); font-size: 12px; font-weight: 700; opacity: 0.85; }
+
+    /* 서비스 그리드 */
+    #service-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .srv-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .srv-icon-wrap { width: 100%; aspect-ratio: 1; border-radius: 18px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,186,32,0.15); box-shadow: 0 0 20px rgba(255,186,32,0.07); display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+    .srv-icon-wrap .msi { font-size: 24px; color: var(--amber); }
+    .srv-item:active .srv-icon-wrap { background: var(--amber-soft); transform: scale(0.95); }
+    .srv-label { font-size: 10px; font-weight: 700; color: rgba(255,186,32,0.85); text-align: center; }
+
+    /* 상품 카드 */
+    .listing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .listing-card { border-radius: var(--r-lg); overflow: hidden; background: linear-gradient(135deg, rgba(47,53,60,0.45), rgba(22,30,38,0.65)); border: 1px solid var(--border); box-shadow: var(--shadow-card); cursor: pointer; transition: transform 0.25s; }
+    .listing-card:active { transform: scale(0.97); }
+    .listing-img-wrap { position: relative; }
+    .listing-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+    .listing-cat { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); border-radius: 4px; padding: 3px 7px; font-size: 9px; font-weight: 800; color: var(--amber); text-transform: uppercase; letter-spacing: 0.08em; }
+    .listing-body { padding: 10px 12px 12px; }
+    .listing-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .listing-price { font-size: 13px; font-weight: 800; color: var(--amber); font-family: 'Space Grotesk', sans-serif; }
+    .listing-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    /* 하단 네비 */
+    #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 100; height: var(--nav-bot); display: flex; align-items: flex-start; padding-top: 10px; background: rgba(14,20,26,0.95); backdrop-filter: blur(32px); -webkit-backdrop-filter: blur(32px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .bnav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; color: rgba(255,255,255,0.35); transition: color 0.2s; }
+    .bnav-item.active { color: var(--amber); }
+    .bnav-label { font-size: 10px; font-weight: 600; }
+
+    /* FAB */
+    #fab { position: fixed; right: 18px; bottom: calc(var(--nav-bot) + 14px); z-index: 99; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--amber), var(--gold)); box-shadow: var(--shadow-btn); display: flex; align-items: center; justify-content: center; color: #2a1a00; border: 1px solid rgba(255,255,255,0.2); transition: transform 0.25s; }
+    #fab:active { transform: scale(0.93); }
+
+    /* TOAST */
+    #toast { position: fixed; bottom: calc(var(--nav-bot) + 80px); left: 50%; transform: translateX(-50%) translateY(20px); background: var(--surface-2); border: 1px solid var(--border-gold); border-radius: var(--r-full); padding: 10px 20px; font-size: 12px; font-weight: 700; color: var(--amber); z-index: 999; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.4); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Login Modal */
+    #login-modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+      z-index: 1000; align-items: center; justify-content: center;
+      animation: fadeIn 0.3s ease;
+    }
+    .login-sheet {
+      background: #151C24; border-radius: 24px;
+      padding: 40px 32px; width: 340px; position: relative;
+      border: 1px solid rgba(255,186,32,0.2);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    #close-modal-btn { position: absolute; top: 16px; right: 16px; color: #5e6e7e; font-size: 20px; }
+    #google-login-btn {
+      width: 100%; padding: 14px; background: white; border: none;
+      border-radius: 12px; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 12px; font-size: 14px; font-weight: 700;
+      color: #333; transition: transform 0.1s; margin-bottom: 12px;
+    }
+    #google-login-btn:active { transform: scale(0.98); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .section { animation: fadeUp 0.5s ease both; }
+    #particle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<!-- TOP NAV -->
+<nav id="top-nav">
+  <div class="nav-left">
+    <button class="hamburger-btn" id="hamburger-btn" onclick="toggleDrawer()">
+      <div class="ham-line"></div><div class="ham-line"></div><div class="ham-line"></div>
+    </button>
+    <span class="nav-logo-text">Blues Market</span>
+  </div>
+  <div class="nav-right">
+    <button class="lang-pill nav-translate-btn" id="lang-pill-btn" onclick="toggleLanguage()">
+      <span class="msi msi-sm">translate</span>
+      <span id="lang-current">KR</span>
+    </button>
+    <button class="nav-btn" onclick="showToast('🔔 알림이 없습니다')">
+      <span class="msi msi-sm">notifications</span>
+      <div class="badge"></div>
+    </button>
+
+    <!-- Login Area -->
+    <button id="login-btn" style="display:none">로그인</button>
+    <div id="user-info" style="display:none">
+      <img id="user-avatar" src="" alt="profile"/>
+    </div>
+  </div>
+</nav>
+
+<!-- User Dropdown Menu -->
+<div id="user-menu">
+  <div class="um-header">
+    <div id="user-name" class="um-name">사용자님</div>
+    <div style="font-size:11px; color:#5e6e7e;">반갑습니다!</div>
+  </div>
+  <a href="/junggo" class="um-item"><span class="msi msi-sm">storefront</span>중고거래 바로가기</a>
+  <a href="/junggo?tab=my" class="um-item"><span class="msi msi-sm">inventory_2</span>내 상품 관리</a>
+  <a href="/junggo?tab=chat" class="um-item"><span class="msi msi-sm">chat</span>채팅 목록</a>
+  <a href="/junggo?tab=wishlist" class="um-item"><span class="msi msi-sm">favorite</span>찜한 상품</a>
+  <a href="#" class="um-item"><span class="msi msi-sm">person</span>프로필 수정</a>
+  <div style="height:1px; background:rgba(255,255,255,0.06); margin:4px 8px;"></div>
+  <button id="logout-btn" class="um-item logout"><span class="msi msi-sm">logout</span>로그아웃</button>
+</div>
+
+<!-- DRAWER -->
+<div id="drawer-overlay" onclick="toggleDrawer()"></div>
+<aside id="drawer">
+  <div class="drawer-header">
+    <span class="drawer-brand-text">Blues Market</span>
+    <div class="drawer-user" id="drawer-user-row">
+      <div class="drawer-avatar" id="drawer-avatar">B</div>
+      <div class="drawer-user-info">
+        <div class="name" id="drawer-user-name">로그인이 필요합니다</div>
+        <div class="sub" id="drawer-user-sub">탭하여 로그인하세요 →</div>
+      </div>
+    </div>
+  </div>
+  <nav class="drawer-nav">
+    <div class="drawer-section-title" data-tr="서비스">서비스</div>
+    <a class="drawer-nav-item active nav-link-home" href="/"><span class="msi">home</span> <span data-tr="홈">홈</span></a>
+    <a class="drawer-nav-item nav-link-market" href="/market"><span class="msi">storefront</span> <span data-tr="마켓">마켓</span></a>
+    <a class="drawer-nav-item nav-link-junggo" href="/junggo"><span class="msi">published_with_changes</span> <span data-tr="중고거래">중고거래</span></a>
+    <a class="drawer-nav-item nav-link-jobs" href="/jobs"><span class="msi">business_center</span> <span data-tr="구인구직">구인구직</span></a>
+    <a class="drawer-nav-item nav-link-expert" href="/expert"><span class="msi">workspace_premium</span> <span data-tr="전문가">전문가</span></a>
+    <a class="drawer-nav-item nav-link-rental" href="/rental"><span class="msi">car_tag</span> <span data-tr="렌탈">렌탈</span></a>
+    <a class="drawer-nav-item nav-link-community" href="/community"><span class="msi">diversity_3</span> <span data-tr="커뮤니티">커뮤니티</span></a>
+
+    <div class="drawer-section-title" style="margin-top:8px;">LANGUAGE</div>
+    <div class="drawer-lang-toggle" onclick="toggleLanguage()">
+      <span class="lang-label" id="drawer-lang-label">🇰🇷 한국어 → 🇻🇳 Tiếng Việt</span>
+      <div class="lang-toggle-switch" id="lang-switch">
+        <div class="lang-toggle-knob">KR</div>
+      </div>
+    </div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main id="main">
+  <section id="hero">
+    <img id="hero-img" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFlNT9ZdRlLp1fnjWaoadRwdKi0ly4y9VnWflp3K9BaAzqouR8OsAbyUXS5ydyT6CMIZxKcFPWLi1iFeSKX3vapSrI98jGN6zgzBGRzQIHNmufkgo28sAKlcFzre_vON89tMt5UDse0KZDo5hq0lu3oyk9Y4Woxqh86itVWiW8bN5SCuc-akuBaq004dBPQ89_Fs28EnM3ABoLBHOfUnBxfV5EmhHVLdJ0qSryJSzdPbXwlihMUZ6_yP9ia-iF3EYrs2tLu9Mqg80" alt="푸꾸옥 노을"/>
+    <div id="hero-grad"></div>
+    <div id="hero-content">
+      <div class="hero-tag">
+        <div class="hero-tag-line"></div>
+        <span class="hero-tag-text">Local Spotlight · Phu Quoc</span>
+      </div>
+      <h1 id="hero-title">푸꾸옥의 노을이<br/>당신의 일상이 되는 곳,<br/><span class="hl">블루스 마켓</span></h1>
+      <p id="hero-sub" data-tr="단순한 거래를 넘어, 섬의 온기를 나누는 우리 동네 이야기">단순한 거래를 넘어, 섬의 온기를 나누는 우리 동네 이야기</p>
+    </div>
+  </section>
+
+  <div id="hero-search-wrap">
+    <div id="search-box">
+      <span class="msi">search</span>
+      <input id="search-input" type="text" placeholder="상품 · 서비스 · 일자리 검색"/>
+      <button class="search-filter-btn" style="width:32px;height:32px;border-radius:50%;background:var(--amber-soft);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;color:var(--amber);flex-shrink:0;">
+        <span class="msi msi-sm">tune</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="section section-first">
+    <div id="service-grid">
+      <a class="srv-item nav-link-market" href="/market">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">storefront</span></div>
+        <span class="srv-label" data-tr="마켓">마켓</span>
+      </a>
+      <a class="srv-item nav-link-junggo" href="/junggo">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">published_with_changes</span></div>
+        <span class="srv-label" data-tr="중고거래">중고거래</span>
+      </a>
+      <a class="srv-item nav-link-jobs" href="/jobs">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">business_center</span></div>
+        <span class="srv-label" data-tr="구인구직">구인구직</span>
+      </a>
+      <a class="srv-item nav-link-expert" href="/expert">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">workspace_premium</span></div>
+        <span class="srv-label" data-tr="전문가">전문가</span>
+      </a>
+      <a class="srv-item nav-link-rental" href="/rental">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">car_tag</span></div>
+        <span class="srv-label" data-tr="렌탈">렌탈</span>
+      </a>
+      <a class="srv-item nav-link-community" href="/community">
+        <div class="srv-icon-wrap"><span class="msi msi-lg">diversity_3</span></div>
+        <span class="srv-label" data-tr="커뮤니티">커뮤니티</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="promo-banner" onclick="document.getElementById('login-modal').style.display='flex'">
+    <div class="promo-text">
+      <div class="label">🌅 신규 가입 혜택</div>
+      <div class="title" data-tr="첫 거래 수수료 0%">첫 거래 수수료 0%</div>
+      <div class="sub" data-tr="지금 블루스 마켓에 합류하세요">지금 블루스 마켓에 합류하세요</div>
+    </div>
+    <div class="promo-arrow"><span class="msi msi-sm">arrow_forward</span></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title" data-tr="인기 거래 목록">인기 거래 목록</div>
+        <div class="section-sub" data-tr="지금 푸꾸옥에서 가장 핫한 아이템">지금 푸꾸옥에서 가장 핫한 아이템</div>
+      </div>
+      <a class="see-all" href="/junggo"><span data-tr="전체보기">전체보기</span> <span class="msi msi-sm">chevron_right</span></a>
+    </div>
+    <div class="listing-grid">
+      <div class="listing-card" onclick="location.href='/junggo'">
+        <div class="listing-img-wrap">
+          <img class="listing-img" src="https://picsum.photos/seed/used1/300" alt="필름카메라"/>
+          <div class="listing-cat">Flea</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name" data-tr="필름 카메라 세트">필름 카메라 세트</div>
+          <div class="listing-price">2,160,000 ₫</div>
+          <div class="listing-meta" data-tr="2시간 전 · 즈엉동">2시간 전 · 즈엉동</div>
+        </div>
+      </div>
+      <div class="listing-card" onclick="location.href='/junggo'">
+        <div class="listing-img-wrap">
+          <img class="listing-img" src="https://picsum.photos/seed/used2/300" alt="요가매트"/>
+          <div class="listing-cat">Flea</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name" data-tr="미사용 요가 매트">미사용 요가 매트</div>
+          <div class="listing-price">320,000 ₫</div>
+          <div class="listing-meta" data-tr="6시간 전 · 안트이">6시간 전 · 안트이</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav id="bottom-nav">
+  <a class="bnav-item active nav-link-home" href="/">
+    <span class="msi msi-fill">home</span>
+    <span class="bnav-label" data-tr="홈">홈</span>
+  </a>
+  <a class="bnav-item nav-link-market" href="/market">
+    <span class="msi">shopping_bag</span>
+    <span class="bnav-label" data-tr="마켓">마켓</span>
+  </a>
+  <a class="bnav-item nav-link-junggo" href="/junggo">
+    <span class="msi">recycling</span>
+    <span class="bnav-label" data-tr="중고거래">중고거래</span>
+  </a>
+  <a class="bnav-item nav-link-jobs" href="/jobs">
+    <span class="msi">work</span>
+    <span class="bnav-label" data-tr="구인구직">구인구직</span>
+  </a>
+  <a class="bnav-item nav-link-community" href="/community">
+    <span class="msi">groups</span>
+    <span class="bnav-label" data-tr="커뮤니티">커뮤니티</span>
+  </a>
+</nav>
+
+<button id="fab">
+  <span class="msi" style="font-size:28px;color:#2a1a00;">add</span>
+</button>
+
+<!-- Login Modal -->
+<div id="login-modal">
+  <div class="login-sheet">
+    <button id="close-modal-btn">✕</button>
+    <h2 style="color:#FFBA20; text-align:center; font-size:22px; margin-bottom:8px; font-weight:800">Blues Market</h2>
+    <p style="color:#5A6880; text-align:center; font-size:13px; margin-bottom:32px">푸꾸옥 교민 로컬 플랫폼</p>
+
+    <button id="google-login-btn">
+      <img src="https://www.google.com/favicon.ico" width="18" height="18" alt="google"/>
+      Google로 계속하기
+    </button>
+
+    <p style="color:#3A4556; text-align:center; font-size:11px; margin-top:20px">로그인 시 이용약관 및 개인정보처리방침에 동의하게 됩니다.</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD_0LUGViiFQV5ON55_4OGO4Kq83ZREEM8",
+    authDomain: "bluesmarkte.firebaseapp.com",
+    projectId: "bluesmarkte",
+    storageBucket: "bluesmarkte.firebasestorage.app",
+    messagingSenderId: "266665895894",
+    appId: "1:266665895894:web:bluesmarkte"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  /* ===== REDIRECT & PARAMS LOGIC ===== */
+  const params = new URLSearchParams(window.location.search);
+  const loginRequired = params.get('login') === 'required';
+  const from = params.get('from');
+
+  if (from) {
+    sessionStorage.setItem('redirect_after_login', from);
+  }
+
+  if (loginRequired) {
+    setTimeout(() => {
+      document.getElementById('login-modal').style.display = 'flex';
+    }, 500);
+  }
+
+  /* ===== UI LOGIC ===== */
+  const loginBtn = document.getElementById('login-btn');
+  const userInfo = document.getElementById('user-info');
+  const userAvatar = document.getElementById('user-avatar');
+  const userMenu = document.getElementById('user-menu');
+  const userNameEl = document.getElementById('user-name');
+  const loginModal = document.getElementById('login-modal');
+  const closeModalBtn = document.getElementById('close-modal-btn');
+  const googleLoginBtn = document.getElementById('google-login-btn');
+  const logoutBtn = document.getElementById('logout-btn');
+  const toast = document.getElementById('toast');
+
+  window.showToast = (msg) => {
+    toast.textContent = msg; toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  };
+
+  window.toggleDrawer = () => {
+    document.getElementById('drawer').classList.toggle('open');
+    document.getElementById('drawer-overlay').classList.toggle('open');
+    document.getElementById('hamburger-btn').classList.toggle('open');
+  };
+
+  // Auth State
+  onAuthStateChanged(auth, async (user) => {
+    const drawerName = document.getElementById('drawer-user-name');
+    const drawerSub = document.getElementById('drawer-user-sub');
+    const drawerAvatar = document.getElementById('drawer-avatar');
+
+    if (user) {
+      loginBtn.style.display = 'none';
+      userInfo.style.display = 'flex';
+      userAvatar.src = user.photoURL || 'https://i.pravatar.cc/100';
+      userNameEl.textContent = user.displayName || '사용자';
+
+      if(drawerName) drawerName.textContent = user.displayName;
+      if(drawerSub) drawerSub.textContent = user.email;
+      if(drawerAvatar) drawerAvatar.innerHTML = `<img src="${user.photoURL}" style="width:100%;height:100%;object-fit:cover;">`;
+
+      // Save to Firestore
+      try {
+        await setDoc(doc(db, 'users', user.uid), {
+          uid: user.uid, nickname: user.displayName, email: user.email, avatar: user.photoURL, lastLogin: new Date()
+        }, { merge: true });
+      } catch(e) { console.error(e); }
+
+      localStorage.setItem('bm_user', JSON.stringify({ uid: user.uid, name: user.displayName, avatar: user.photoURL }));
+
+      // Handle Redirect After Login
+      const redirect = sessionStorage.getItem('redirect_after_login');
+      if (redirect) {
+        sessionStorage.removeItem('redirect_after_login');
+        if (redirect !== window.location.href) {
+          window.location.href = redirect;
+          return;
+        }
+      }
+    } else {
+      loginBtn.style.display = 'block';
+      userInfo.style.display = 'none';
+      userMenu.style.display = 'none';
+      localStorage.removeItem('bm_user');
+
+      if(drawerName) drawerName.textContent = '로그인이 필요합니다';
+      if(drawerSub) drawerSub.textContent = '탭하여 로그인하세요 →';
+      if(drawerAvatar) drawerAvatar.textContent = 'B';
+    }
+  });
+
+  // Event Listeners
+  loginBtn.onclick = () => loginModal.style.display = 'flex';
+  closeModalBtn.onclick = () => loginModal.style.display = 'none';
+  userInfo.onclick = (e) => {
+    e.stopPropagation();
+    userMenu.style.display = userMenu.style.display === 'block' ? 'none' : 'block';
+  };
+  document.addEventListener('click', () => userMenu.style.display = 'none');
+
+  googleLoginBtn.onclick = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      loginModal.style.display = 'none';
+      window.showToast('👋 환영합니다!');
+    } catch (err) {
+      window.showToast('❌ 로그인 실패');
+    }
+  };
+
+  logoutBtn.onclick = async () => {
+    await signOut(auth);
+    window.showToast('👋 로그아웃 되었습니다');
+  };
+
+  /* ===== ACTIVE NAV HIGHLIGHTING ===== */
+  const path = window.location.pathname;
+  document.querySelectorAll('.drawer-nav-item, .srv-item, .bnav-item').forEach(el => el.classList.remove('active'));
+
+  if (path === '/' || path === '/index.html') {
+    document.querySelectorAll('.nav-link-home').forEach(el => el.classList.add('active'));
+  } else if (path.startsWith('/junggo')) {
+    document.querySelectorAll('.nav-link-junggo').forEach(el => el.classList.add('active'));
+  } // Add other paths as subpages are created
+
+  /* ===== Translation & Other Logic ===== */
+  let currentLang = 'ko';
+  const dict = {
+    '홈': { vi: 'Trang chủ' }, '마켓': { vi: 'Chợ' }, '중고거래': { vi: 'Đồ Cũ' },
+    '구인구직': { vi: 'Việc Làm' }, '전문가': { vi: 'Chuyên Gia' }, '렌탈': { vi: 'Thuê' },
+    '커뮤니티': { vi: 'Cộng Đồng' }, '서비스': { vi: 'Dịch vụ' }, '내 활동': { vi: 'Hoạt động' },
+    '인기 거래 목록': { vi: 'Giao dịch nổi bật' }, '전체보기': { vi: 'Xem tất cả' }
+  };
+
+  window.toggleLanguage = () => {
+    currentLang = currentLang === 'ko' ? 'vi' : 'ko';
+    document.querySelectorAll('[data-tr]').forEach(el => {
+      const key = el.getAttribute('data-tr');
+      el.textContent = currentLang === 'vi' && dict[key] ? dict[key].vi : key;
+    });
+    const langCurrent = document.getElementById('lang-current');
+    if (langCurrent) langCurrent.textContent = currentLang === 'ko' ? 'KR' : 'VN';
+    window.showToast(currentLang === 'ko' ? '🇰🇷 한국어로 전환' : '🇻🇳 Tiếng Việt');
+  };
+
+  // Particle Background
+  const c = document.getElementById('particle-canvas');
+  const ctx = c.getContext('2d');
+  let ps = [];
+  const init = () => {
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    ps = Array.from({length:35}, () => ({
+      x: Math.random()*c.width, y: Math.random()*c.height, r: Math.random()*1.2+0.3,
+      sx: (Math.random()-0.5)*0.4, sy: (Math.random()-0.5)*0.4, o: Math.random()*0.35+0.08
+    }));
+  };
+  const draw = () => {
+    ctx.clearRect(0,0,c.width,c.height);
+    ps.forEach(p => {
+      p.x = (p.x + p.sx + c.width) % c.width; p.y = (p.y + p.sy + c.height) % c.height;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,186,32,${p.o})`; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  };
+  window.onresize = init; init(); draw();
+
+  // FAB Toast
+  document.getElementById('fab').onclick = () => window.showToast('✍️ 글 작성하기는 준비 중입니다.');
+</script>
+
+</body>
+</html>
